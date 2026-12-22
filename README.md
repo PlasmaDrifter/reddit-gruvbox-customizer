@@ -3,7 +3,7 @@
 Firefox / Zen Browser MV3 extension for live-theming `reddit.com` (both `www.reddit.com` / `sh.reddit` and `old.reddit.com`) with built-in Gruvbox presets, custom saved themes, a shade color picker, and optional rounded corners for posts, images, and videos.
 
 ## Folders
-- `release/`: release source (`reddit-gruvbox-customizer@local`, v`0.2.3`)
+- `release/`: release source (`reddit-gruvbox-customizer-test-20261221@plasmadrifter`, v`0.2.3`)
 - `test/`: test build source (`reddit-gruvbox-customizer-test-20261221@plasmadrifter`, v`0.2.3`)
 
 ## Features
