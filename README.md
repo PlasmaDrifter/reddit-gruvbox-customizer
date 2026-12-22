@@ -67,17 +67,6 @@ Install directly from [Reddit Gruvbox Customizer on Firefox Add-ons](https://add
    - Click **Load Temporary Add-on...**.
    - Select `release/manifest.json` (or the downloaded `.xpi`/`.zip`).
 
-## Development, Lint & Package
-
-Requires [`web-ext`](https://extensionworkshop.com/documentation/develop/getting-started-with-web-ext/).
-
-```bash
-cd release
-web-ext lint
-web-ext build --overwrite-dest --filename "reddit_gruvbox_customizer-0.6.0.zip"
-cp web-ext-artifacts/reddit_gruvbox_customizer-0.6.0.zip web-ext-artifacts/reddit_gruvbox_customizer-0.6.0.xpi
-```
-
 ## Privacy & Permissions
 
 - Requests only the `storage` permission to save preferences locally via `browser.storage.local`.
