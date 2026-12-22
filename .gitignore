@@ -1,0 +1,7 @@
+web-ext-artifacts/
+*.zip
+*.xpi
+.agents/
+__pycache__/
+*.pyc
+.DS_Store
