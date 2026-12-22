@@ -57,9 +57,12 @@ Every setting updates open Reddit tabs live and is stored locally on your device
 
 ## Installation
 
-### From GitHub Releases (`.xpi` / `.zip`)
+### Recommended: Mozilla Add-ons (AMO)
+Install directly from [Reddit Gruvbox Customizer on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/reddit-gruvbox-customizer/) for automatic updates and signed installation in Firefox and Zen Browser.
+
+### Alternative: From GitHub Releases (`.xpi` / `.zip`)
 1. Download `reddit_gruvbox_customizer-0.6.0.xpi` from the latest GitHub Release.
-2. For signed installation in release Firefox, install via Mozilla Add-ons (AMO) once published, or load temporarily during development:
+2. For temporary loading during development:
    - Open `about:debugging#/runtime/this-firefox`.
    - Click **Load Temporary Add-on...**.
    - Select `release/manifest.json` (or the downloaded `.xpi`/`.zip`).
