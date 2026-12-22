@@ -4,6 +4,23 @@ Firefox and Zen Browser Manifest V3 extension for live-theming both New Reddit (
 
 Every setting updates open Reddit tabs live and is stored locally on your device.
 
+## Screenshots
+
+### Feed (Luciole Preset, Rounded Corners & Borders)
+![Reddit feed styled with Luciole Gruvbox Dark preset, rounded corners, post gap, and borders](screenshots/01-feed-luciole-rounded.png)
+
+### Opened Post (Color-Coded Gruvbox Comment Thread Lines)
+![Opened Reddit post with consistent inner padding and color-coded Gruvbox comment thread lines](screenshots/02-post-thread-lines.png)
+
+### Popup Tabs
+| Colors | Layout |
+| --- | --- |
+| ![Colors tab](screenshots/03-popup-colors.png) | ![Layout tab](screenshots/04-popup-layout.png) |
+
+| Reading | Declutter |
+| --- | --- |
+| ![Reading tab](screenshots/05-popup-reading.png) | ![Declutter tab](screenshots/06-popup-declutter.png) |
+
 ## Features
 
 ### Colors
