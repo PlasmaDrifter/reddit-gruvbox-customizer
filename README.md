@@ -50,11 +50,6 @@ Every setting updates open Reddit tabs live and is stored locally on your device
 - Export and import your complete configuration (colors, saved themes, layout, reading, and declutter settings) as JSON.
 - Per-tab reset buttons (**Reset Layout**, **Reset Reading**, **Show All Elements**) plus **Reset All**.
 
-## Project Layout
-
-- `release/` — release source (`reddit-gruvbox-customizer@plasmadrifter`, `v0.6.0`)
-- `test/` — development/test build source (`reddit-gruvbox-customizer-test-20261221@plasmadrifter`, `v0.2.5`)
-
 ## Installation
 
 ### Recommended: Mozilla Add-ons (AMO)
