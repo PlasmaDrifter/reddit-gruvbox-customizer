@@ -20,7 +20,8 @@
       fields: [
         { key: "textBright", label: "Headings & Titles" },
         { key: "textMain", label: "Body Text" },
-        { key: "textMuted", label: "Muted Metadata" }
+        { key: "textMuted", label: "Muted Metadata" },
+        { key: "textVisited", label: "Visited Post Title" }
       ]
     },
     {
@@ -49,6 +50,7 @@
         textBright: "#fbf1c7",
         textMain: "#ebdbb2",
         textMuted: "#d5c4a1",
+        textVisited: "#a89984",
         accent: "#d65d0e",
         accentHover: "#fe8019",
         link: "#83a598",
@@ -68,6 +70,7 @@
         textBright: "#fbf1c7",
         textMain: "#ebdbb2",
         textMuted: "#bdae93",
+        textVisited: "#928374",
         accent: "#d65d0e",
         accentHover: "#fe8019",
         link: "#83a598",
@@ -87,6 +90,7 @@
         textBright: "#fbf1c7",
         textMain: "#ebdbb2",
         textMuted: "#d5c4a1",
+        textVisited: "#a89984",
         accent: "#fe8019",
         accentHover: "#fabd2f",
         link: "#8ec07c",
@@ -106,6 +110,7 @@
         textBright: "#fbf1c7",
         textMain: "#ebdbb2",
         textMuted: "#d5c4a1",
+        textVisited: "#928374",
         accent: "#83a598",
         accentHover: "#8ec07c",
         link: "#fabd2f",
@@ -125,6 +130,7 @@
         textBright: "#fbf1c7",
         textMain: "#ebdbb2",
         textMuted: "#d5c4a1",
+        textVisited: "#a89984",
         accent: "#ebdbb2",
         accentHover: "#fbf1c7",
         link: "#83a598",
@@ -134,25 +140,98 @@
     }
   };
 
-  const DEFAULT_ROUNDED_CORNERS = {
-    enabled: false,
-    radius: 12
+  const THREAD_COLORS = [
+    "#d65d0e", // orange
+    "#d79921", // yellow
+    "#689d6a", // aqua
+    "#98971a", // green
+    "#458588", // blue
+    "#b16286"  // purple
+  ];
+
+  const DEFAULT_LAYOUT = {
+    roundedEnabled: false,
+    postRadius: 12,
+    separateMediaRadius: false,
+    mediaRadius: 12,
+    postGap: 8,
+    innerPadding: 16,
+    cardBorderEnabled: false,
+    cardBorderWidth: 1,
+    feedWidthEnabled: false,
+    feedWidth: 732
   };
 
-  const ROUNDED_MIN = 0;
-  const ROUNDED_MAX = 24;
+  const DEFAULT_READING = {
+    rainbowThreadLines: false,
+    hoverHighlight: true,
+    typographyEnabled: false,
+    titleFontSize: 18,
+    titleLineHeight: 1.35,
+    bodyFontSize: 14,
+    bodyLineHeight: 1.5,
+    commentFontSize: 14,
+    commentLineHeight: 1.45
+  };
+
+  const DEFAULT_DECLUTTER = {
+    enableNewReddit: true,
+    enableOldReddit: true,
+    hideLeftSidebar: false,
+    hideRightSidebar: false,
+    hideJoinButtons: false,
+    hideAds: false,
+    hidePromoCards: false
+  };
+
+  const LAYOUT_BOUNDS = {
+    postRadius: { min: 0, max: 24 },
+    mediaRadius: { min: 0, max: 24 },
+    postGap: { min: 0, max: 24 },
+    innerPadding: { min: 8, max: 32 },
+    cardBorderWidth: { min: 1, max: 3 },
+    feedWidth: { min: 640, max: 1400 }
+  };
+
+  const READING_BOUNDS = {
+    titleFontSize: { min: 14, max: 32 },
+    titleLineHeight: { min: 1.0, max: 2.0 },
+    bodyFontSize: { min: 12, max: 24 },
+    bodyLineHeight: { min: 1.1, max: 2.2 },
+    commentFontSize: { min: 12, max: 22 },
+    commentLineHeight: { min: 1.1, max: 2.2 }
+  };
 
   const DEFAULT_SETTINGS = {
     enabled: true,
     preset: "luciole",
     colors: { ...PRESETS.luciole.colors },
-    roundedCorners: { ...DEFAULT_ROUNDED_CORNERS },
+    layout: { ...DEFAULT_LAYOUT },
+    reading: { ...DEFAULT_READING },
+    declutter: { ...DEFAULT_DECLUTTER },
     customThemes: {}
   };
 
   const MAX_CUSTOM_THEMES = 30;
   const MAX_THEME_NAME_LEN = 32;
   const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+  function clampInt(value, bounds, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) {
+      return fallback;
+    }
+    return Math.max(bounds.min, Math.min(bounds.max, Math.round(num)));
+  }
+
+  function clampFloat(value, bounds, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) {
+      return fallback;
+    }
+    const clamped = Math.max(bounds.min, Math.min(bounds.max, num));
+    return Math.round(clamped * 20) / 20;
+  }
 
   function isValidHex(value) {
     return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value.trim());
@@ -224,15 +303,97 @@
     return result;
   }
 
-  function normalizeRoundedCorners(rawRounded) {
-    const source = rawRounded && typeof rawRounded === "object" ? rawRounded : {};
-    const rawRadius = Number(source.radius);
-    const radius = Number.isFinite(rawRadius)
-      ? Math.max(ROUNDED_MIN, Math.min(ROUNDED_MAX, Math.round(rawRadius)))
-      : DEFAULT_ROUNDED_CORNERS.radius;
+  function normalizeLayout(rawLayout, legacyRounded) {
+    const source = rawLayout && typeof rawLayout === "object" ? rawLayout : {};
+    const legacy = legacyRounded && typeof legacyRounded === "object" ? legacyRounded : {};
+
+    const roundedEnabled = typeof source.roundedEnabled === "boolean"
+      ? source.roundedEnabled
+      : (typeof legacy.enabled === "boolean" ? legacy.enabled : DEFAULT_LAYOUT.roundedEnabled);
+
+    const postRadius = clampInt(
+      source.postRadius !== undefined ? source.postRadius : legacy.radius,
+      LAYOUT_BOUNDS.postRadius,
+      DEFAULT_LAYOUT.postRadius
+    );
+
+    const separateMediaRadius = typeof source.separateMediaRadius === "boolean"
+      ? source.separateMediaRadius
+      : DEFAULT_LAYOUT.separateMediaRadius;
+
+    const mediaRadius = clampInt(
+      source.mediaRadius,
+      LAYOUT_BOUNDS.mediaRadius,
+      postRadius
+    );
+
     return {
-      enabled: typeof source.enabled === "boolean" ? source.enabled : DEFAULT_ROUNDED_CORNERS.enabled,
-      radius
+      roundedEnabled,
+      postRadius,
+      separateMediaRadius,
+      mediaRadius,
+      postGap: clampInt(source.postGap, LAYOUT_BOUNDS.postGap, DEFAULT_LAYOUT.postGap),
+      innerPadding: clampInt(source.innerPadding, LAYOUT_BOUNDS.innerPadding, DEFAULT_LAYOUT.innerPadding),
+      cardBorderEnabled: typeof source.cardBorderEnabled === "boolean"
+        ? source.cardBorderEnabled
+        : DEFAULT_LAYOUT.cardBorderEnabled,
+      cardBorderWidth: clampInt(
+        source.cardBorderWidth,
+        LAYOUT_BOUNDS.cardBorderWidth,
+        DEFAULT_LAYOUT.cardBorderWidth
+      ),
+      feedWidthEnabled: typeof source.feedWidthEnabled === "boolean"
+        ? source.feedWidthEnabled
+        : DEFAULT_LAYOUT.feedWidthEnabled,
+      feedWidth: clampInt(source.feedWidth, LAYOUT_BOUNDS.feedWidth, DEFAULT_LAYOUT.feedWidth)
+    };
+  }
+
+  function normalizeReading(rawReading) {
+    const source = rawReading && typeof rawReading === "object" ? rawReading : {};
+    return {
+      rainbowThreadLines: typeof source.rainbowThreadLines === "boolean"
+        ? source.rainbowThreadLines
+        : DEFAULT_READING.rainbowThreadLines,
+      hoverHighlight: typeof source.hoverHighlight === "boolean"
+        ? source.hoverHighlight
+        : DEFAULT_READING.hoverHighlight,
+      typographyEnabled: typeof source.typographyEnabled === "boolean"
+        ? source.typographyEnabled
+        : DEFAULT_READING.typographyEnabled,
+      titleFontSize: clampInt(source.titleFontSize, READING_BOUNDS.titleFontSize, DEFAULT_READING.titleFontSize),
+      titleLineHeight: clampFloat(source.titleLineHeight, READING_BOUNDS.titleLineHeight, DEFAULT_READING.titleLineHeight),
+      bodyFontSize: clampInt(source.bodyFontSize, READING_BOUNDS.bodyFontSize, DEFAULT_READING.bodyFontSize),
+      bodyLineHeight: clampFloat(source.bodyLineHeight, READING_BOUNDS.bodyLineHeight, DEFAULT_READING.bodyLineHeight),
+      commentFontSize: clampInt(source.commentFontSize, READING_BOUNDS.commentFontSize, DEFAULT_READING.commentFontSize),
+      commentLineHeight: clampFloat(source.commentLineHeight, READING_BOUNDS.commentLineHeight, DEFAULT_READING.commentLineHeight)
+    };
+  }
+
+  function normalizeDeclutter(rawDeclutter) {
+    const source = rawDeclutter && typeof rawDeclutter === "object" ? rawDeclutter : {};
+    return {
+      enableNewReddit: typeof source.enableNewReddit === "boolean"
+        ? source.enableNewReddit
+        : DEFAULT_DECLUTTER.enableNewReddit,
+      enableOldReddit: typeof source.enableOldReddit === "boolean"
+        ? source.enableOldReddit
+        : DEFAULT_DECLUTTER.enableOldReddit,
+      hideLeftSidebar: typeof source.hideLeftSidebar === "boolean"
+        ? source.hideLeftSidebar
+        : DEFAULT_DECLUTTER.hideLeftSidebar,
+      hideRightSidebar: typeof source.hideRightSidebar === "boolean"
+        ? source.hideRightSidebar
+        : DEFAULT_DECLUTTER.hideRightSidebar,
+      hideJoinButtons: typeof source.hideJoinButtons === "boolean"
+        ? source.hideJoinButtons
+        : DEFAULT_DECLUTTER.hideJoinButtons,
+      hideAds: typeof source.hideAds === "boolean"
+        ? source.hideAds
+        : DEFAULT_DECLUTTER.hideAds,
+      hidePromoCards: typeof source.hidePromoCards === "boolean"
+        ? source.hidePromoCards
+        : DEFAULT_DECLUTTER.hidePromoCards
     };
   }
 
@@ -241,7 +402,9 @@
     const source = raw && typeof raw === "object" ? raw : {};
     const customThemes = normalizeCustomThemes(source.customThemes);
     const colors = normalizeColors(source.colors, base);
-    const roundedCorners = normalizeRoundedCorners(source.roundedCorners);
+    const layout = normalizeLayout(source.layout, source.roundedCorners);
+    const reading = normalizeReading(source.reading);
+    const declutter = normalizeDeclutter(source.declutter);
 
     let presetKey = "luciole";
     if (typeof source.preset === "string") {
@@ -263,24 +426,53 @@
       enabled: typeof source.enabled === "boolean" ? source.enabled : true,
       preset: presetKey,
       colors,
-      roundedCorners,
+      layout,
+      reading,
+      declutter,
       customThemes
     };
   }
 
-  function buildRoundedCornersCss(roundedCorners, isOldReddit) {
-    const rc = normalizeRoundedCorners(roundedCorners);
-    if (!rc.enabled || rc.radius <= 0) {
-      return "";
-    }
-    const r = rc.radius;
-    const thumbR = Math.min(r, 12);
-
+  function buildRainbowThreadCss(isOldReddit) {
     if (isOldReddit) {
-      return `
+      const rules = [];
+      for (let i = 0; i < THREAD_COLORS.length; i += 1) {
+        const selectorParts = [".commentarea"];
+        for (let d = 0; d <= i; d += 1) {
+          selectorParts.push(".comment");
+        }
+        rules.push(`${selectorParts.join(" > .sitetable > ")} .child { border-left-color: ${THREAD_COLORS[i]} !important; }`);
+      }
+      return rules.join("\n") + "\n";
+    }
+
+    const lines = [];
+    for (let depth = 0; depth < 18; depth += 1) {
+      const color = THREAD_COLORS[depth % THREAD_COLORS.length];
+      lines.push(`shreddit-comment[depth="${depth}"] > details > .comment-main-grid { --thread-color: ${color} !important; }`);
+    }
+    lines.push(`@media (hover: hover) { shreddit-comment > details:has(> summary > .threadline-strip:hover) > .comment-main-grid { --thread-color: #fbf1c7 !important; } }`);
+    return "\n" + lines.join("\n") + "\n";
+  }
+
+  function buildOldRedditExtraCss(settings) {
+    const c = settings.colors;
+    const l = settings.layout;
+    const rd = settings.reading;
+    const d = settings.declutter;
+    const chunks = [];
+
+    if (l.roundedEnabled) {
+      const postR = l.postRadius;
+      const mediaR = l.separateMediaRadius ? l.mediaRadius : postR;
+      if (postR > 0) {
+        chunks.push(`
 #header-bottom-right, .thing, .commentarea .comment, .link, .infobar, .roundfield {
-  border-radius: ${r}px !important;
-}
+  border-radius: ${postR}px !important;
+}`);
+      }
+      if (mediaR > 0) {
+        chunks.push(`
 .thing .expando img,
 .thing .expando video,
 .thing .media-preview-content,
@@ -289,30 +481,130 @@
 .thing .media-gallery,
 .thing .thumbnail,
 .thing .thumbnail img {
-  border-radius: ${r}px !important;
+  border-radius: ${mediaR}px !important;
   overflow: hidden !important;
-}
-`;
+}`);
+      }
     }
 
-    return `
+    if (l.roundedEnabled || l.postGap !== DEFAULT_LAYOUT.postGap) {
+      chunks.push(`
+.linklisting > .thing.link {
+  margin-bottom: ${l.postGap}px !important;
+}`);
+    }
+
+    if (l.innerPadding !== DEFAULT_LAYOUT.innerPadding) {
+      chunks.push(`
+.linklisting > .thing.link {
+  padding: 8px ${l.innerPadding}px !important;
+}`);
+    }
+
+    if (l.cardBorderEnabled) {
+      chunks.push(`
+.thing.link, .commentarea .comment, .infobar, .roundfield {
+  border: ${l.cardBorderWidth}px solid ${c.border} !important;
+}`);
+    }
+
+    if (l.feedWidthEnabled) {
+      chunks.push(`
+.content {
+  max-width: ${l.feedWidth}px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}`);
+    }
+
+    if (!rd.hoverHighlight) {
+      chunks.push(`
+.thing.link:hover {
+  background-color: ${c.bgSurface} !important;
+}`);
+    }
+
+    if (rd.rainbowThreadLines) {
+      chunks.push(buildRainbowThreadCss(true));
+    }
+
+    if (rd.typographyEnabled) {
+      chunks.push(`
+.thing .title, a.title {
+  font-size: ${rd.titleFontSize}px !important;
+  line-height: ${rd.titleLineHeight} !important;
+}
+.link .usertext-body .md p,
+.link .usertext-body .md li {
+  font-size: ${rd.bodyFontSize}px !important;
+  line-height: ${rd.bodyLineHeight} !important;
+}
+.comment .usertext-body .md p,
+.comment .usertext-body .md li {
+  font-size: ${rd.commentFontSize}px !important;
+  line-height: ${rd.commentLineHeight} !important;
+}`);
+    }
+
+    if (d.hideRightSidebar) {
+      chunks.push(`.side { display: none !important; } body > .content { margin-right: 12px !important; }`);
+    }
+    if (d.hideJoinButtons) {
+      chunks.push(`.fancy-toggle-button { display: none !important; }`);
+    }
+    if (d.hideAds) {
+      chunks.push(`.promotedlink, .organic-listing, #ad_main, .dfp-ad-container { display: none !important; }`);
+    }
+
+    return chunks.join("\n");
+  }
+
+  function buildNewRedditExtraCss(settings) {
+    const c = settings.colors;
+    const l = settings.layout;
+    const rd = settings.reading;
+    const d = settings.declutter;
+    const chunks = [];
+
+    const p = l.innerPadding;
+    chunks.push(`
+shreddit-post[view-context="CommentsPage"],
+main > shreddit-post {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 8px ${p}px 8px ${p}px !important;
+}
+
+shreddit-post[view-context="CommentsPage"] [slot="credit-bar"] pdp-back-button[class*="pdp-float-back-btn:absolute"],
+main > shreddit-post [slot="credit-bar"] pdp-back-button[class*="pdp-float-back-btn:absolute"] {
+  inset-inline-start: calc(-1 * (${p}px + 2.5rem)) !important;
+}`);
+
+    if (p !== DEFAULT_LAYOUT.innerPadding) {
+      chunks.push(`
+shreddit-feed shreddit-post,
+article > shreddit-post {
+  padding-left: ${p}px !important;
+  padding-right: ${p}px !important;
+}`);
+    }
+
+    if (l.roundedEnabled) {
+      const postR = l.postRadius;
+      const mediaR = l.separateMediaRadius ? l.mediaRadius : postR;
+      const thumbR = Math.min(mediaR, 12);
+
+      chunks.push(`
 shreddit-post,
 article > shreddit-post,
 shreddit-feed shreddit-post,
 #right-sidebar-container aside {
-  border-radius: ${r}px !important;
-}
-
-shreddit-feed > hr,
-shreddit-feed faceplate-batch > hr,
-article + hr {
-  display: none !important;
+  border-radius: ${postR}px !important;
 }
 
 shreddit-feed article,
 article.w-full:has(> shreddit-post) {
-  margin-bottom: 4px !important;
-  border-radius: ${r}px !important;
+  border-radius: ${postR}px !important;
 }
 
 shreddit-post [slot="post-media-container"] > div,
@@ -335,7 +627,7 @@ shreddit-player video,
 shreddit-player-2 video,
 img.preview-img,
 video.media-element {
-  border-radius: ${r}px !important;
+  border-radius: ${mediaR}px !important;
 }
 
 shreddit-post [slot="post-media-container"] > div.overflow-hidden,
@@ -352,13 +644,194 @@ shreddit-post [slot="thumbnail"] img,
 shreddit-post [slot="thumbnail"] a {
   border-radius: ${thumbR}px !important;
   overflow: hidden !important;
+}`);
+    }
+
+    if (l.roundedEnabled || l.postGap !== DEFAULT_LAYOUT.postGap) {
+      chunks.push(`
+shreddit-feed > hr,
+shreddit-feed faceplate-batch > hr,
+article + hr {
+  display: none !important;
 }
-`;
+
+shreddit-feed article,
+article.w-full:has(> shreddit-post) {
+  margin-bottom: ${l.postGap}px !important;
+}
+
+shreddit-feed article > shreddit-post,
+shreddit-feed shreddit-post {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}`);
+    }
+
+    if (l.cardBorderEnabled) {
+      chunks.push(`
+shreddit-post,
+article > shreddit-post,
+shreddit-feed shreddit-post,
+#right-sidebar-container aside {
+  border: ${l.cardBorderWidth}px solid ${c.border} !important;
+}
+
+shreddit-post [slot="post-media-container"] .pointer-events-none.inset-0 {
+  border-width: ${l.cardBorderWidth}px !important;
+  border-style: solid !important;
+  border-color: ${c.border} !important;
+}`);
+    }
+
+    if (rd.hoverHighlight) {
+      chunks.push(`
+shreddit-post:hover {
+  background-color: ${c.bgHover} !important;
+}`);
+    } else {
+      chunks.push(`
+shreddit-post:hover,
+shreddit-post:focus-within {
+  background-color: ${c.bgSurface} !important;
+}`);
+    }
+
+    if (rd.rainbowThreadLines) {
+      chunks.push(buildRainbowThreadCss(false));
+    }
+
+    if (rd.typographyEnabled) {
+      chunks.push(`
+shreddit-post [slot="title"],
+shreddit-post [id^="post-title-"] {
+  font-size: ${rd.titleFontSize}px !important;
+  line-height: ${rd.titleLineHeight} !important;
+}
+
+shreddit-post [slot="text-body"],
+shreddit-post [slot="text-body"] p,
+shreddit-post [slot="text-body"] li {
+  font-size: ${rd.bodyFontSize}px !important;
+  line-height: ${rd.bodyLineHeight} !important;
+}
+
+shreddit-comment [slot="comment"],
+shreddit-comment [slot="comment"] p,
+shreddit-comment [slot="comment"] li {
+  font-size: ${rd.commentFontSize}px !important;
+  line-height: ${rd.commentLineHeight} !important;
+}`);
+    }
+
+    if (d.hideLeftSidebar) {
+      chunks.push(`
+#left-sidebar-container,
+#left-sidebar,
+reddit-sidebar-nav {
+  display: none !important;
+}
+
+.grid-container {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+#subgrid-container {
+  grid-column: 1 / -1 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}`);
+    }
+
+    if (d.hideRightSidebar) {
+      chunks.push(`
+#right-sidebar-container,
+#right-sidebar-contents {
+  display: none !important;
+}
+
+.main-container {
+  grid-template-columns: minmax(0, 1fr) !important;
+}`);
+    }
+
+    if (l.feedWidthEnabled) {
+      const w = l.feedWidth;
+      if (d.hideRightSidebar) {
+        chunks.push(`
+#subgrid-container {
+  width: 100% !important;
+  max-width: calc(${w}px + 48px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.main-container {
+  grid-template-columns: minmax(0, ${w}px) !important;
+  justify-content: center !important;
+}`);
+      } else {
+        chunks.push(`
+#subgrid-container {
+  width: min(100%, calc(${w}px + 316px + 72px)) !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.main-container {
+  grid-template-columns: minmax(0, ${w}px) 316px !important;
+}`);
+      }
+    }
+
+    if (d.hideJoinButtons) {
+      chunks.push(`
+shreddit-post shreddit-join-button,
+shreddit-post [data-testid="join-button"],
+shreddit-post faceplate-tracker[noun="join_subreddit"] {
+  display: none !important;
+}`);
+    }
+
+    if (d.hideAds) {
+      chunks.push(`
+shreddit-ad-post,
+shreddit-ad-post + hr,
+shreddit-comments-page-ad,
+shreddit-feed-ad,
+shreddit-dynamic-ad-link,
+shreddit-post[is-promoted],
+article:has(> shreddit-ad-post),
+.promotedlink {
+  display: none !important;
+}`);
+    }
+
+    if (d.hidePromoCards) {
+      chunks.push(`
+community-highlight-carousel,
+recent-posts,
+shreddit-recent-posts,
+shreddit-right-rail-recent-posts,
+shreddit-recommended-communities,
+pdp-community-recommendation,
+div[slot="related-community-recommendation"],
+shreddit-explore-carousel,
+shreddit-feed-recommendation-carousel,
+reddit-popular-feed-upsell,
+shreddit-async-loader[bundlename*="recent_posts"],
+shreddit-async-loader[bundlename*="recommended"],
+faceplate-tracker[noun="related_community"],
+faceplate-tracker[noun="promo"] {
+  display: none !important;
+}`);
+    }
+
+    return chunks.join("\n");
   }
 
   function buildRedditCss(settings, isOldReddit) {
     const c = settings.colors;
-    const roundedCss = buildRoundedCornersCss(settings.roundedCorners, isOldReddit);
     if (isOldReddit) {
       return `
 html, body, .content, #header, #header-bottom-left, #sr-header-area, .side, .sidebox, .spacer {
@@ -372,7 +845,7 @@ html, body, .content, #header, #header-bottom-left, #sr-header-area, .side, .sid
   border-color: ${c.border} !important;
 }
 .thing .title, a.title { color: ${c.textBright} !important; }
-.thing .title:visited, a.title:visited { color: ${c.textMuted} !important; }
+.thing .title:visited, a.title:visited { color: ${c.textVisited} !important; }
 a, .md a { color: ${c.link} !important; }
 a:hover, .md a:hover { color: ${c.warn} !important; }
 .tagline, .tagline a, .entry .buttons li a, .domain a { color: ${c.textMuted} !important; }
@@ -403,7 +876,7 @@ input[type="text"], input[type="search"], textarea, code, pre {
 }
 ::selection { background-color: ${c.accent} !important; color: ${c.bgElevated} !important; }
 * { scrollbar-color: ${c.bgStrong} ${c.bgBase}; }
-${roundedCss}`;
+${buildOldRedditExtraCss(settings)}`;
     }
 
     return `
@@ -468,7 +941,7 @@ faceplate-dialog, faceplate-menu, faceplate-dropdown-menu {
 
   --color-a-default: ${c.link} !important;
   --color-a-hover: ${c.warn} !important;
-  --color-a-visited: ${c.textMuted} !important;
+  --color-a-visited: ${c.textVisited} !important;
 
   --color-action-upvote: ${c.accentHover} !important;
   --color-action-downvote: ${c.link} !important;
@@ -504,24 +977,14 @@ article shreddit-post, shreddit-post, #right-sidebar-container aside,
   border-color: ${c.border} !important;
 }
 
-shreddit-post:hover {
-  background-color: ${c.bgHover} !important;
-}
-
-shreddit-post[view-context="CommentsPage"],
-main > shreddit-post {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  padding: 8px 16px 8px 16px !important;
-}
-
-shreddit-post[view-context="CommentsPage"] [slot="credit-bar"] pdp-back-button[class*="pdp-float-back-btn:absolute"],
-main > shreddit-post [slot="credit-bar"] pdp-back-button[class*="pdp-float-back-btn:absolute"] {
-  inset-inline-start: -3.5rem !important;
-}
-
 h1, h2, h3, h4, [slot="title"], [id^="post-title-"] {
   color: ${c.textBright} !important;
+}
+
+shreddit-post a[slot="title"]:visited,
+shreddit-post [id^="post-title-"]:visited,
+a[slot="title"]:visited {
+  color: ${c.textVisited} !important;
 }
 
 p, li, [slot="comment"], [slot="text-body"], .md, .text-neutral-content {
@@ -562,17 +1025,20 @@ input, textarea, select, pre, code {
 
 * { scrollbar-color: ${c.bgStrong} ${c.bgBase}; }
 ::selection { background-color: ${c.accent} !important; color: ${c.bgElevated} !important; }
-${roundedCss}`;
+${buildNewRedditExtraCss(settings)}`;
   }
 
   globalScope.RedditGruvbox = {
     STORAGE_KEY: "redditGruvboxSettings",
     COLOR_GROUPS,
     PRESETS,
+    THREAD_COLORS,
+    DEFAULT_LAYOUT,
+    DEFAULT_READING,
+    DEFAULT_DECLUTTER,
+    LAYOUT_BOUNDS,
+    READING_BOUNDS,
     DEFAULT_SETTINGS,
-    DEFAULT_ROUNDED_CORNERS,
-    ROUNDED_MIN,
-    ROUNDED_MAX,
     MAX_CUSTOM_THEMES,
     MAX_THEME_NAME_LEN,
     isValidHex,
@@ -580,7 +1046,9 @@ ${roundedCss}`;
     sanitizeThemeName,
     normalizeColors,
     normalizeCustomThemes,
-    normalizeRoundedCorners,
+    normalizeLayout,
+    normalizeReading,
+    normalizeDeclutter,
     normalizeSettings,
     buildRedditCss
   };

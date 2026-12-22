@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Reddit Gruvbox Customizer",
-  "version": "0.2.3",
-  "description": "Live Gruvbox Dark color customizer for Reddit (new sh.reddit and old.reddit) with built-in presets and color pickers.",
+  "version": "0.6.0",
+  "description": "Live Gruvbox Dark customizer for Reddit (sh.reddit and old.reddit) with presets, saved themes, rounded corners, typography, and declutter toggles.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "reddit-gruvbox-customizer@local",
+      "id": "reddit-gruvbox-customizer@plasmadrifter",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
         "required": [

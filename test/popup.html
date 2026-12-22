@@ -15,46 +15,272 @@
         <p class="subtitle">Live theme customizer</p>
       </div>
     </div>
-    <label class="toggle" title="Enable or disable theme">
+    <label class="toggle" title="Enable or disable extension">
       <input type="checkbox" id="enabledToggle">
       <span class="slider"></span>
     </label>
   </header>
 
-  <section class="section">
-    <div class="section-label">Presets</div>
-    <div class="preset-row" id="presetRow"></div>
-    <div class="custom-themes-wrap" id="customThemesWrap" hidden>
-      <div class="section-sublabel">Saved Themes</div>
-      <div class="custom-theme-grid" id="customThemeGrid"></div>
-    </div>
-    <div class="save-theme-row">
-      <input type="text" id="customThemeNameInput" class="theme-name-input" maxlength="32" placeholder="Name custom theme..." spellcheck="false" aria-label="Custom theme name">
-      <button type="button" class="btn btn-save" id="saveThemeBtn">Save</button>
-    </div>
-  </section>
+  <nav class="tab-bar" role="tablist" aria-label="Settings sections">
+    <button type="button" class="tab-btn active" role="tab" id="tabBtnColors" data-tab="colors" aria-selected="true" aria-controls="panelColors">Colors</button>
+    <button type="button" class="tab-btn" role="tab" id="tabBtnLayout" data-tab="layout" aria-selected="false" aria-controls="panelLayout">Layout</button>
+    <button type="button" class="tab-btn" role="tab" id="tabBtnReading" data-tab="reading" aria-selected="false" aria-controls="panelReading">Reading</button>
+    <button type="button" class="tab-btn" role="tab" id="tabBtnDeclutter" data-tab="declutter" aria-selected="false" aria-controls="panelDeclutter">Declutter</button>
+  </nav>
 
-  <section class="group" id="roundedCornersGroup">
-    <div class="group-header-row">
-      <span class="section-label section-label-inline">Rounded Corners</span>
-      <label class="toggle toggle-sm" title="Enable rounded corners on posts, images, and videos">
-        <input type="checkbox" id="roundedEnabledToggle">
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div class="range-row" id="roundedSliderRow">
-      <span class="color-label">Roundness</span>
-      <input type="range" id="roundedRadiusSlider" class="rgc-range" min="0" max="24" step="1" value="12" aria-label="Corner roundness in pixels">
-      <span class="range-value" id="roundedRadiusValue">12px</span>
-    </div>
-  </section>
+  <div class="tab-panels">
+    <section class="tab-panel active" role="tabpanel" id="panelColors" data-tab="colors" aria-labelledby="tabBtnColors">
+      <div class="section">
+        <div class="section-label">Presets</div>
+        <div class="preset-row" id="presetRow"></div>
+        <div class="custom-themes-wrap" id="customThemesWrap" hidden>
+          <div class="section-sublabel">Saved Themes</div>
+          <div class="custom-theme-grid" id="customThemeGrid"></div>
+        </div>
+        <div class="save-theme-row">
+          <input type="text" id="customThemeNameInput" class="theme-name-input" maxlength="32" placeholder="Name custom theme..." spellcheck="false" aria-label="Custom theme name">
+          <button type="button" class="btn btn-save" id="saveThemeBtn">Save</button>
+        </div>
+      </div>
 
-  <main id="groupsContainer"></main>
+      <div id="groupsContainer"></div>
+    </section>
+
+    <section class="tab-panel" role="tabpanel" id="panelLayout" data-tab="layout" aria-labelledby="tabBtnLayout" hidden>
+      <div class="group">
+        <div class="group-header-row">
+          <span class="section-label section-label-inline">Rounded Corners</span>
+          <label class="toggle toggle-sm" title="Enable rounded corners on posts, images, and videos">
+            <input type="checkbox" id="roundedEnabledToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="range-row" id="postRadiusRow">
+          <span class="control-label">Posts</span>
+          <input type="range" id="postRadiusSlider" class="rgc-range" min="0" max="24" step="1" value="12" aria-label="Post corner roundness in pixels">
+          <span class="range-value" id="postRadiusValue">12px</span>
+        </div>
+
+        <div class="setting-toggle-row" id="separateMediaRow">
+          <span class="control-label">Separate media roundness</span>
+          <label class="toggle toggle-sm" title="Set image and video corner radius independently from posts">
+            <input type="checkbox" id="separateMediaRadiusToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="range-row" id="mediaRadiusRow">
+          <span class="control-label">Media</span>
+          <input type="range" id="mediaRadiusSlider" class="rgc-range" min="0" max="24" step="1" value="12" aria-label="Media corner roundness in pixels">
+          <span class="range-value" id="mediaRadiusValue">12px</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Spacing &amp; Borders</div>
+
+        <div class="range-row">
+          <span class="control-label">Post gap</span>
+          <input type="range" id="postGapSlider" class="rgc-range" min="0" max="24" step="1" value="8" aria-label="Vertical gap between feed posts in pixels">
+          <span class="range-value" id="postGapValue">8px</span>
+        </div>
+
+        <div class="range-row">
+          <span class="control-label">Inner padding</span>
+          <input type="range" id="innerPaddingSlider" class="rgc-range" min="8" max="32" step="1" value="16" aria-label="Inner horizontal padding in pixels">
+          <span class="range-value" id="innerPaddingValue">16px</span>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Card border</span>
+          <label class="toggle toggle-sm" title="Draw borders around post cards and media containers">
+            <input type="checkbox" id="cardBorderEnabledToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="range-row" id="cardBorderWidthRow">
+          <span class="control-label">Border width</span>
+          <input type="range" id="cardBorderWidthSlider" class="rgc-range" min="1" max="3" step="1" value="1" aria-label="Card border thickness in pixels">
+          <span class="range-value" id="cardBorderWidthValue">1px</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-header-row">
+          <span class="section-label section-label-inline">Feed Width</span>
+          <label class="toggle toggle-sm" title="Override default center column width">
+            <input type="checkbox" id="feedWidthEnabledToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="range-row" id="feedWidthRow">
+          <span class="control-label">Column width</span>
+          <input type="range" id="feedWidthSlider" class="rgc-range" min="640" max="1400" step="10" value="732" aria-label="Feed column width in pixels">
+          <span class="range-value" id="feedWidthValue">732px</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-subtle" id="resetLayoutBtn">Reset Layout</button>
+    </section>
+
+    <section class="tab-panel" role="tabpanel" id="panelReading" data-tab="reading" aria-labelledby="tabBtnReading" hidden>
+      <div class="group">
+        <div class="section-label">Comments &amp; Interaction</div>
+
+        <div class="setting-toggle-row">
+          <div class="label-stack">
+            <span class="control-label">Gruvbox thread lines</span>
+            <span class="thread-dots" aria-hidden="true">
+              <span class="thread-dot dot-orange"></span>
+              <span class="thread-dot dot-yellow"></span>
+              <span class="thread-dot dot-aqua"></span>
+              <span class="thread-dot dot-green"></span>
+              <span class="thread-dot dot-blue"></span>
+              <span class="thread-dot dot-purple"></span>
+            </span>
+          </div>
+          <label class="toggle toggle-sm" title="Color-code nested comment indentation lines">
+            <input type="checkbox" id="rainbowThreadLinesToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Post hover highlight</span>
+          <label class="toggle toggle-sm" title="Shift post card background color on hover">
+            <input type="checkbox" id="hoverHighlightToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-header-row">
+          <span class="section-label section-label-inline">Typography</span>
+          <label class="toggle toggle-sm" title="Enable custom font sizes and line heights">
+            <input type="checkbox" id="typographyEnabledToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="typography-fields" id="typographyFields">
+          <div class="sub-group-label">Post Titles</div>
+          <div class="range-row">
+            <span class="control-label">Size</span>
+            <input type="range" id="titleFontSizeSlider" class="rgc-range" min="14" max="32" step="1" value="18" aria-label="Post title font size in pixels">
+            <span class="range-value" id="titleFontSizeValue">18px</span>
+          </div>
+          <div class="range-row">
+            <span class="control-label">Line height</span>
+            <input type="range" id="titleLineHeightSlider" class="rgc-range" min="1.0" max="2.0" step="0.05" value="1.35" aria-label="Post title line height">
+            <span class="range-value" id="titleLineHeightValue">1.35</span>
+          </div>
+
+          <div class="sub-group-label">Post Body</div>
+          <div class="range-row">
+            <span class="control-label">Size</span>
+            <input type="range" id="bodyFontSizeSlider" class="rgc-range" min="12" max="24" step="1" value="14" aria-label="Post body font size in pixels">
+            <span class="range-value" id="bodyFontSizeValue">14px</span>
+          </div>
+          <div class="range-row">
+            <span class="control-label">Line height</span>
+            <input type="range" id="bodyLineHeightSlider" class="rgc-range" min="1.1" max="2.2" step="0.05" value="1.5" aria-label="Post body line height">
+            <span class="range-value" id="bodyLineHeightValue">1.50</span>
+          </div>
+
+          <div class="sub-group-label">Comments</div>
+          <div class="range-row">
+            <span class="control-label">Size</span>
+            <input type="range" id="commentFontSizeSlider" class="rgc-range" min="12" max="22" step="1" value="14" aria-label="Comment font size in pixels">
+            <span class="range-value" id="commentFontSizeValue">14px</span>
+          </div>
+          <div class="range-row">
+            <span class="control-label">Line height</span>
+            <input type="range" id="commentLineHeightSlider" class="rgc-range" min="1.1" max="2.2" step="0.05" value="1.45" aria-label="Comment line height">
+            <span class="range-value" id="commentLineHeightValue">1.45</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-subtle" id="resetReadingBtn">Reset Reading</button>
+    </section>
+
+    <section class="tab-panel" role="tabpanel" id="panelDeclutter" data-tab="declutter" aria-labelledby="tabBtnDeclutter" hidden>
+      <div class="group">
+        <div class="section-label">Active Sites</div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">New Reddit (sh.reddit)</span>
+          <label class="toggle toggle-sm" title="Apply styling on www.reddit.com / sh.reddit">
+            <input type="checkbox" id="enableNewRedditToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Old Reddit (old.reddit.com)</span>
+          <label class="toggle toggle-sm" title="Apply styling on old.reddit.com">
+            <input type="checkbox" id="enableOldRedditToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Hide Elements</div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Left sidebar</span>
+          <label class="toggle toggle-sm" title="Hide the left navigation sidebar">
+            <input type="checkbox" id="hideLeftSidebarToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Right sidebar</span>
+          <label class="toggle toggle-sm" title="Hide the right community sidebar">
+            <input type="checkbox" id="hideRightSidebarToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Join buttons on posts</span>
+          <label class="toggle toggle-sm" title="Hide Join buttons inside feed post cards">
+            <input type="checkbox" id="hideJoinButtonsToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Promoted / ad posts</span>
+          <label class="toggle toggle-sm" title="Hide sponsored and promoted ad posts">
+            <input type="checkbox" id="hideAdsToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Promo &amp; recommendation cards</span>
+          <label class="toggle toggle-sm" title="Hide highlight carousels, recent posts, and community recommendations">
+            <input type="checkbox" id="hidePromoCardsToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-subtle" id="resetDeclutterBtn">Show All Elements</button>
+    </section>
+  </div>
 
   <footer class="footer">
     <button type="button" class="btn" id="exportBtn">Export</button>
     <button type="button" class="btn" id="importBtn">Import</button>
-    <button type="button" class="btn btn-warn" id="resetBtn">Reset</button>
+    <button type="button" class="btn btn-warn" id="resetBtn">Reset All</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </footer>
   <div class="status" id="statusMsg" role="status" aria-live="polite"></div>

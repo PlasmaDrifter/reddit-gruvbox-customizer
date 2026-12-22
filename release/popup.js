@@ -3,24 +3,81 @@
 
   const api = globalThis.browser;
   const rgc = globalThis.RedditGruvbox;
+  const ACTIVE_TAB_KEY = "rgcActiveTab";
 
   const enabledToggle = document.getElementById("enabledToggle");
+  const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+  const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+
+  // Colors tab
   const presetRow = document.getElementById("presetRow");
   const customThemesWrap = document.getElementById("customThemesWrap");
   const customThemeGrid = document.getElementById("customThemeGrid");
   const customThemeNameInput = document.getElementById("customThemeNameInput");
   const saveThemeBtn = document.getElementById("saveThemeBtn");
-  const roundedEnabledToggle = document.getElementById("roundedEnabledToggle");
-  const roundedSliderRow = document.getElementById("roundedSliderRow");
-  const roundedRadiusSlider = document.getElementById("roundedRadiusSlider");
-  const roundedRadiusValue = document.getElementById("roundedRadiusValue");
   const groupsContainer = document.getElementById("groupsContainer");
+
+  // Layout tab
+  const roundedEnabledToggle = document.getElementById("roundedEnabledToggle");
+  const postRadiusRow = document.getElementById("postRadiusRow");
+  const postRadiusSlider = document.getElementById("postRadiusSlider");
+  const postRadiusValue = document.getElementById("postRadiusValue");
+  const separateMediaRow = document.getElementById("separateMediaRow");
+  const separateMediaRadiusToggle = document.getElementById("separateMediaRadiusToggle");
+  const mediaRadiusRow = document.getElementById("mediaRadiusRow");
+  const mediaRadiusSlider = document.getElementById("mediaRadiusSlider");
+  const mediaRadiusValue = document.getElementById("mediaRadiusValue");
+  const postGapSlider = document.getElementById("postGapSlider");
+  const postGapValue = document.getElementById("postGapValue");
+  const innerPaddingSlider = document.getElementById("innerPaddingSlider");
+  const innerPaddingValue = document.getElementById("innerPaddingValue");
+  const cardBorderEnabledToggle = document.getElementById("cardBorderEnabledToggle");
+  const cardBorderWidthRow = document.getElementById("cardBorderWidthRow");
+  const cardBorderWidthSlider = document.getElementById("cardBorderWidthSlider");
+  const cardBorderWidthValue = document.getElementById("cardBorderWidthValue");
+  const feedWidthEnabledToggle = document.getElementById("feedWidthEnabledToggle");
+  const feedWidthRow = document.getElementById("feedWidthRow");
+  const feedWidthSlider = document.getElementById("feedWidthSlider");
+  const feedWidthValue = document.getElementById("feedWidthValue");
+  const resetLayoutBtn = document.getElementById("resetLayoutBtn");
+
+  // Reading tab
+  const rainbowThreadLinesToggle = document.getElementById("rainbowThreadLinesToggle");
+  const hoverHighlightToggle = document.getElementById("hoverHighlightToggle");
+  const typographyEnabledToggle = document.getElementById("typographyEnabledToggle");
+  const typographyFields = document.getElementById("typographyFields");
+  const titleFontSizeSlider = document.getElementById("titleFontSizeSlider");
+  const titleFontSizeValue = document.getElementById("titleFontSizeValue");
+  const titleLineHeightSlider = document.getElementById("titleLineHeightSlider");
+  const titleLineHeightValue = document.getElementById("titleLineHeightValue");
+  const bodyFontSizeSlider = document.getElementById("bodyFontSizeSlider");
+  const bodyFontSizeValue = document.getElementById("bodyFontSizeValue");
+  const bodyLineHeightSlider = document.getElementById("bodyLineHeightSlider");
+  const bodyLineHeightValue = document.getElementById("bodyLineHeightValue");
+  const commentFontSizeSlider = document.getElementById("commentFontSizeSlider");
+  const commentFontSizeValue = document.getElementById("commentFontSizeValue");
+  const commentLineHeightSlider = document.getElementById("commentLineHeightSlider");
+  const commentLineHeightValue = document.getElementById("commentLineHeightValue");
+  const resetReadingBtn = document.getElementById("resetReadingBtn");
+
+  // Declutter tab
+  const enableNewRedditToggle = document.getElementById("enableNewRedditToggle");
+  const enableOldRedditToggle = document.getElementById("enableOldRedditToggle");
+  const hideLeftSidebarToggle = document.getElementById("hideLeftSidebarToggle");
+  const hideRightSidebarToggle = document.getElementById("hideRightSidebarToggle");
+  const hideJoinButtonsToggle = document.getElementById("hideJoinButtonsToggle");
+  const hideAdsToggle = document.getElementById("hideAdsToggle");
+  const hidePromoCardsToggle = document.getElementById("hidePromoCardsToggle");
+  const resetDeclutterBtn = document.getElementById("resetDeclutterBtn");
+
+  // Footer
   const exportBtn = document.getElementById("exportBtn");
   const importBtn = document.getElementById("importBtn");
   const importFile = document.getElementById("importFile");
   const resetBtn = document.getElementById("resetBtn");
   const statusMsg = document.getElementById("statusMsg");
 
+  // Color popover
   const popover = document.getElementById("app-color-popover");
   const popoverCancelBtn = document.getElementById("colorPopoverCancel");
   const popoverDoneBtn = document.getElementById("colorPopoverDone");
@@ -40,6 +97,15 @@
   const swatchHexLabels = new Map();
   const presetButtons = new Map();
   const customPresetButtons = new Map();
+
+  const typographySliders = [
+    titleFontSizeSlider,
+    titleLineHeightSlider,
+    bodyFontSizeSlider,
+    bodyLineHeightSlider,
+    commentFontSizeSlider,
+    commentLineHeightSlider
+  ];
 
   const activeColorPicker = {
     activeButton: null,
@@ -64,6 +130,67 @@
 
   async function saveState() {
     await api.storage.local.set({ [rgc.STORAGE_KEY]: state });
+  }
+
+  function setActiveTab(tabId, persist) {
+    const valid = tabButtons.some((btn) => btn.dataset.tab === tabId);
+    const nextTab = valid ? tabId : "colors";
+    closePopover();
+
+    for (const btn of tabButtons) {
+      const isActive = btn.dataset.tab === nextTab;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    }
+
+    for (const panel of tabPanels) {
+      const isActive = panel.dataset.tab === nextTab;
+      panel.classList.toggle("active", isActive);
+      panel.hidden = !isActive;
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(ACTIVE_TAB_KEY, nextTab);
+      } catch (_err) {
+        // Ignore storage errors in restricted popup contexts.
+      }
+    }
+  }
+
+  function bindTabs() {
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        setActiveTab(btn.dataset.tab, true);
+      });
+
+      btn.addEventListener("keydown", (e) => {
+        let nextIdx = -1;
+        if (e.key === "ArrowRight") {
+          nextIdx = (idx + 1) % tabButtons.length;
+        } else if (e.key === "ArrowLeft") {
+          nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = tabButtons.length - 1;
+        }
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const target = tabButtons[nextIdx];
+          setActiveTab(target.dataset.tab, true);
+          target.focus();
+        }
+      });
+    });
+
+    let savedTab = "colors";
+    try {
+      savedTab = localStorage.getItem(ACTIVE_TAB_KEY) || "colors";
+    } catch (_err) {
+      savedTab = "colors";
+    }
+    setActiveTab(savedTab, false);
   }
 
   function computeShade(baseHex, val) {
@@ -133,15 +260,90 @@
     }
   }
 
+  function syncLayoutUi() {
+    const l = rgc.normalizeLayout(state.layout);
+    state.layout = l;
+
+    roundedEnabledToggle.checked = l.roundedEnabled;
+    postRadiusSlider.value = String(l.postRadius);
+    postRadiusSlider.disabled = !l.roundedEnabled;
+    postRadiusRow.classList.toggle("disabled", !l.roundedEnabled);
+    postRadiusValue.textContent = l.postRadius + "px";
+
+    separateMediaRadiusToggle.checked = l.separateMediaRadius;
+    separateMediaRadiusToggle.disabled = !l.roundedEnabled;
+    separateMediaRow.classList.toggle("disabled", !l.roundedEnabled);
+
+    const mediaEnabled = l.roundedEnabled && l.separateMediaRadius;
+    const displayMediaRadius = l.separateMediaRadius ? l.mediaRadius : l.postRadius;
+    mediaRadiusSlider.value = String(displayMediaRadius);
+    mediaRadiusSlider.disabled = !mediaEnabled;
+    mediaRadiusRow.classList.toggle("disabled", !mediaEnabled);
+    mediaRadiusValue.textContent = displayMediaRadius + "px";
+
+    postGapSlider.value = String(l.postGap);
+    postGapValue.textContent = l.postGap + "px";
+
+    innerPaddingSlider.value = String(l.innerPadding);
+    innerPaddingValue.textContent = l.innerPadding + "px";
+
+    cardBorderEnabledToggle.checked = l.cardBorderEnabled;
+    cardBorderWidthSlider.value = String(l.cardBorderWidth);
+    cardBorderWidthSlider.disabled = !l.cardBorderEnabled;
+    cardBorderWidthRow.classList.toggle("disabled", !l.cardBorderEnabled);
+    cardBorderWidthValue.textContent = l.cardBorderWidth + "px";
+
+    feedWidthEnabledToggle.checked = l.feedWidthEnabled;
+    feedWidthSlider.value = String(l.feedWidth);
+    feedWidthSlider.disabled = !l.feedWidthEnabled;
+    feedWidthRow.classList.toggle("disabled", !l.feedWidthEnabled);
+    feedWidthValue.textContent = l.feedWidth + "px";
+  }
+
+  function syncReadingUi() {
+    const rd = rgc.normalizeReading(state.reading);
+    state.reading = rd;
+
+    rainbowThreadLinesToggle.checked = rd.rainbowThreadLines;
+    hoverHighlightToggle.checked = rd.hoverHighlight;
+
+    typographyEnabledToggle.checked = rd.typographyEnabled;
+    typographyFields.classList.toggle("disabled", !rd.typographyEnabled);
+    for (const slider of typographySliders) {
+      slider.disabled = !rd.typographyEnabled;
+    }
+
+    titleFontSizeSlider.value = String(rd.titleFontSize);
+    titleFontSizeValue.textContent = rd.titleFontSize + "px";
+    titleLineHeightSlider.value = String(rd.titleLineHeight);
+    titleLineHeightValue.textContent = rd.titleLineHeight.toFixed(2);
+
+    bodyFontSizeSlider.value = String(rd.bodyFontSize);
+    bodyFontSizeValue.textContent = rd.bodyFontSize + "px";
+    bodyLineHeightSlider.value = String(rd.bodyLineHeight);
+    bodyLineHeightValue.textContent = rd.bodyLineHeight.toFixed(2);
+
+    commentFontSizeSlider.value = String(rd.commentFontSize);
+    commentFontSizeValue.textContent = rd.commentFontSize + "px";
+    commentLineHeightSlider.value = String(rd.commentLineHeight);
+    commentLineHeightValue.textContent = rd.commentLineHeight.toFixed(2);
+  }
+
+  function syncDeclutterUi() {
+    const d = rgc.normalizeDeclutter(state.declutter);
+    state.declutter = d;
+
+    enableNewRedditToggle.checked = d.enableNewReddit;
+    enableOldRedditToggle.checked = d.enableOldReddit;
+    hideLeftSidebarToggle.checked = d.hideLeftSidebar;
+    hideRightSidebarToggle.checked = d.hideRightSidebar;
+    hideJoinButtonsToggle.checked = d.hideJoinButtons;
+    hideAdsToggle.checked = d.hideAds;
+    hidePromoCardsToggle.checked = d.hidePromoCards;
+  }
+
   function syncUi() {
     enabledToggle.checked = state.enabled;
-    const rc = rgc.normalizeRoundedCorners(state.roundedCorners);
-    state.roundedCorners = rc;
-    roundedEnabledToggle.checked = rc.enabled;
-    roundedRadiusSlider.value = String(rc.radius);
-    roundedRadiusSlider.disabled = !rc.enabled;
-    roundedSliderRow.classList.toggle("disabled", !rc.enabled);
-    roundedRadiusValue.textContent = rc.radius + "px";
     syncActivePresetButtons();
     for (const [key, preview] of swatchPreviews.entries()) {
       const val = state.colors[key];
@@ -151,6 +353,9 @@
         hexLabel.textContent = val.toUpperCase();
       }
     }
+    syncLayoutUi();
+    syncReadingUi();
+    syncDeclutterUi();
   }
 
   function renderCustomThemes() {
@@ -341,7 +546,7 @@
 
   function positionPopover(btn) {
     const rect = btn.getBoundingClientRect();
-    const popoverWidth = popover.offsetWidth || 336;
+    const popoverWidth = popover.offsetWidth || 344;
     const popoverHeight = popover.offsetHeight || 138;
     const margin = 8;
 
@@ -516,6 +721,203 @@
     }, { passive: true });
   }
 
+  function updateLayout(patch, message) {
+    state.layout = rgc.normalizeLayout({ ...state.layout, ...patch });
+    syncLayoutUi();
+    saveState();
+    if (message) {
+      setStatus(message);
+    }
+  }
+
+  function updateReading(patch, message) {
+    state.reading = rgc.normalizeReading({ ...state.reading, ...patch });
+    syncReadingUi();
+    saveState();
+    if (message) {
+      setStatus(message);
+    }
+  }
+
+  function updateDeclutter(patch, message) {
+    state.declutter = rgc.normalizeDeclutter({ ...state.declutter, ...patch });
+    syncDeclutterUi();
+    saveState();
+    if (message) {
+      setStatus(message);
+    }
+  }
+
+  function bindLayoutEvents() {
+    roundedEnabledToggle.addEventListener("change", () => {
+      updateLayout(
+        { roundedEnabled: roundedEnabledToggle.checked },
+        roundedEnabledToggle.checked ? "Rounded corners enabled" : "Rounded corners disabled"
+      );
+    });
+
+    postRadiusSlider.addEventListener("input", () => {
+      const val = parseInt(postRadiusSlider.value, 10);
+      const patch = { postRadius: val };
+      if (!state.layout.separateMediaRadius) {
+        patch.mediaRadius = val;
+      }
+      updateLayout(patch);
+    });
+
+    separateMediaRadiusToggle.addEventListener("change", () => {
+      const sep = separateMediaRadiusToggle.checked;
+      updateLayout(
+        {
+          separateMediaRadius: sep,
+          mediaRadius: sep ? state.layout.mediaRadius : state.layout.postRadius
+        },
+        sep ? "Separate media roundness enabled" : "Media roundness linked to posts"
+      );
+    });
+
+    mediaRadiusSlider.addEventListener("input", () => {
+      updateLayout({ mediaRadius: parseInt(mediaRadiusSlider.value, 10) });
+    });
+
+    postGapSlider.addEventListener("input", () => {
+      updateLayout({ postGap: parseInt(postGapSlider.value, 10) });
+    });
+
+    innerPaddingSlider.addEventListener("input", () => {
+      updateLayout({ innerPadding: parseInt(innerPaddingSlider.value, 10) });
+    });
+
+    cardBorderEnabledToggle.addEventListener("change", () => {
+      updateLayout(
+        { cardBorderEnabled: cardBorderEnabledToggle.checked },
+        cardBorderEnabledToggle.checked ? "Card border enabled" : "Card border disabled"
+      );
+    });
+
+    cardBorderWidthSlider.addEventListener("input", () => {
+      updateLayout({ cardBorderWidth: parseInt(cardBorderWidthSlider.value, 10) });
+    });
+
+    feedWidthEnabledToggle.addEventListener("change", () => {
+      updateLayout(
+        { feedWidthEnabled: feedWidthEnabledToggle.checked },
+        feedWidthEnabledToggle.checked ? "Custom feed width enabled" : "Feed width reset to auto"
+      );
+    });
+
+    feedWidthSlider.addEventListener("input", () => {
+      updateLayout({ feedWidth: parseInt(feedWidthSlider.value, 10) });
+    });
+
+    resetLayoutBtn.addEventListener("click", () => {
+      updateLayout({ ...rgc.DEFAULT_LAYOUT }, "Layout reset to defaults");
+    });
+  }
+
+  function bindReadingEvents() {
+    rainbowThreadLinesToggle.addEventListener("change", () => {
+      updateReading(
+        { rainbowThreadLines: rainbowThreadLinesToggle.checked },
+        rainbowThreadLinesToggle.checked ? "Gruvbox thread lines enabled" : "Gruvbox thread lines disabled"
+      );
+    });
+
+    hoverHighlightToggle.addEventListener("change", () => {
+      updateReading(
+        { hoverHighlight: hoverHighlightToggle.checked },
+        hoverHighlightToggle.checked ? "Post hover highlight enabled" : "Post hover highlight disabled"
+      );
+    });
+
+    typographyEnabledToggle.addEventListener("change", () => {
+      updateReading(
+        { typographyEnabled: typographyEnabledToggle.checked },
+        typographyEnabledToggle.checked ? "Custom typography enabled" : "Typography reset to Reddit default"
+      );
+    });
+
+    titleFontSizeSlider.addEventListener("input", () => {
+      updateReading({ titleFontSize: parseInt(titleFontSizeSlider.value, 10) });
+    });
+    titleLineHeightSlider.addEventListener("input", () => {
+      updateReading({ titleLineHeight: parseFloat(titleLineHeightSlider.value) });
+    });
+
+    bodyFontSizeSlider.addEventListener("input", () => {
+      updateReading({ bodyFontSize: parseInt(bodyFontSizeSlider.value, 10) });
+    });
+    bodyLineHeightSlider.addEventListener("input", () => {
+      updateReading({ bodyLineHeight: parseFloat(bodyLineHeightSlider.value) });
+    });
+
+    commentFontSizeSlider.addEventListener("input", () => {
+      updateReading({ commentFontSize: parseInt(commentFontSizeSlider.value, 10) });
+    });
+    commentLineHeightSlider.addEventListener("input", () => {
+      updateReading({ commentLineHeight: parseFloat(commentLineHeightSlider.value) });
+    });
+
+    resetReadingBtn.addEventListener("click", () => {
+      updateReading({ ...rgc.DEFAULT_READING }, "Reading settings reset to defaults");
+    });
+  }
+
+  function bindDeclutterEvents() {
+    enableNewRedditToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { enableNewReddit: enableNewRedditToggle.checked },
+        enableNewRedditToggle.checked ? "Enabled on New Reddit" : "Paused on New Reddit"
+      );
+    });
+
+    enableOldRedditToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { enableOldReddit: enableOldRedditToggle.checked },
+        enableOldRedditToggle.checked ? "Enabled on Old Reddit" : "Paused on Old Reddit"
+      );
+    });
+
+    hideLeftSidebarToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hideLeftSidebar: hideLeftSidebarToggle.checked },
+        hideLeftSidebarToggle.checked ? "Left sidebar hidden" : "Left sidebar visible"
+      );
+    });
+
+    hideRightSidebarToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hideRightSidebar: hideRightSidebarToggle.checked },
+        hideRightSidebarToggle.checked ? "Right sidebar hidden" : "Right sidebar visible"
+      );
+    });
+
+    hideJoinButtonsToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hideJoinButtons: hideJoinButtonsToggle.checked },
+        hideJoinButtonsToggle.checked ? "Post Join buttons hidden" : "Post Join buttons visible"
+      );
+    });
+
+    hideAdsToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hideAds: hideAdsToggle.checked },
+        hideAdsToggle.checked ? "Promoted posts hidden" : "Promoted posts visible"
+      );
+    });
+
+    hidePromoCardsToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hidePromoCards: hidePromoCardsToggle.checked },
+        hidePromoCardsToggle.checked ? "Promo cards hidden" : "Promo cards visible"
+      );
+    });
+
+    resetDeclutterBtn.addEventListener("click", () => {
+      updateDeclutter({ ...rgc.DEFAULT_DECLUTTER }, "All elements shown and sites enabled");
+    });
+  }
+
   async function saveCustomTheme() {
     const name = rgc.sanitizeThemeName(customThemeNameInput.value);
     if (!name) {
@@ -557,26 +959,6 @@
     state.enabled = enabledToggle.checked;
     await saveState();
     setStatus(state.enabled ? "Theme enabled" : "Theme paused");
-  });
-
-  roundedEnabledToggle.addEventListener("change", async () => {
-    state.roundedCorners = rgc.normalizeRoundedCorners({
-      ...state.roundedCorners,
-      enabled: roundedEnabledToggle.checked
-    });
-    syncUi();
-    await saveState();
-    setStatus(state.roundedCorners.enabled ? "Rounded corners enabled" : "Rounded corners disabled");
-  });
-
-  roundedRadiusSlider.addEventListener("input", () => {
-    const val = parseInt(roundedRadiusSlider.value, 10);
-    state.roundedCorners = rgc.normalizeRoundedCorners({
-      ...state.roundedCorners,
-      radius: val
-    });
-    roundedRadiusValue.textContent = state.roundedCorners.radius + "px";
-    saveState();
   });
 
   exportBtn.addEventListener("click", () => {
@@ -621,7 +1003,7 @@
       renderCustomThemes();
       syncUi();
       await saveState();
-      setStatus("Imported theme");
+      setStatus("Imported settings");
     } catch (_err) {
       setStatus("Invalid JSON theme file");
     }
@@ -637,13 +1019,17 @@
     renderCustomThemes();
     syncUi();
     await saveState();
-    setStatus("Reset to Luciole Gruvbox Dark");
+    setStatus("Reset all settings to defaults");
   });
 
   async function init() {
     buildPresets();
     buildColorGroups();
     bindPopoverEvents();
+    bindTabs();
+    bindLayoutEvents();
+    bindReadingEvents();
+    bindDeclutterEvents();
     const stored = await api.storage.local.get(rgc.STORAGE_KEY);
     state = rgc.normalizeSettings(stored[rgc.STORAGE_KEY] || rgc.DEFAULT_SETTINGS);
     renderCustomThemes();

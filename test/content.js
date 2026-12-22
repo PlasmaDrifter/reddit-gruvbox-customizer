@@ -9,7 +9,11 @@
   function applySettings(raw) {
     const settings = rgc.normalizeSettings(raw);
     const existing = document.getElementById(STYLE_ID);
-    if (!settings.enabled) {
+    if (
+      !settings.enabled ||
+      (isOldReddit && !settings.declutter.enableOldReddit) ||
+      (!isOldReddit && !settings.declutter.enableNewReddit)
+    ) {
       if (existing) {
         existing.remove();
       }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reddit Gruvbox Customizer (Test)",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "description": "Live Gruvbox Dark color customizer for Reddit (new sh.reddit and old.reddit) with built-in presets and color pickers.",
   "browser_specific_settings": {
     "gecko": {
