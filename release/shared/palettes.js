@@ -165,13 +165,16 @@
   const DEFAULT_READING = {
     rainbowThreadLines: false,
     hoverHighlight: true,
+    autoplayGifs: false,
     typographyEnabled: false,
     titleFontSize: 18,
     titleLineHeight: 1.35,
     bodyFontSize: 14,
     bodyLineHeight: 1.5,
     commentFontSize: 14,
-    commentLineHeight: 1.45
+    commentLineHeight: 1.45,
+    sidebarFontSize: 14,
+    sidebarLineHeight: 1.4
   };
 
   const DEFAULT_DECLUTTER = {
@@ -181,7 +184,8 @@
     hideRightSidebar: false,
     hideJoinButtons: false,
     hideAds: false,
-    hidePromoCards: false
+    hidePromoCards: false,
+    hideAdvertiseButton: true
   };
 
   const LAYOUT_BOUNDS = {
@@ -189,7 +193,7 @@
     mediaRadius: { min: 0, max: 24 },
     postGap: { min: 0, max: 24 },
     innerPadding: { min: 8, max: 32 },
-    cardBorderWidth: { min: 1, max: 3 },
+    cardBorderWidth: { min: 1, max: 6 },
     feedWidth: { min: 640, max: 1400 }
   };
 
@@ -199,7 +203,9 @@
     bodyFontSize: { min: 12, max: 24 },
     bodyLineHeight: { min: 1.1, max: 2.2 },
     commentFontSize: { min: 12, max: 22 },
-    commentLineHeight: { min: 1.1, max: 2.2 }
+    commentLineHeight: { min: 1.1, max: 2.2 },
+    sidebarFontSize: { min: 10, max: 24 },
+    sidebarLineHeight: { min: 1.0, max: 2.2 }
   };
 
   const DEFAULT_SETTINGS = {
@@ -358,6 +364,9 @@
       hoverHighlight: typeof source.hoverHighlight === "boolean"
         ? source.hoverHighlight
         : DEFAULT_READING.hoverHighlight,
+      autoplayGifs: typeof source.autoplayGifs === "boolean"
+        ? source.autoplayGifs
+        : DEFAULT_READING.autoplayGifs,
       typographyEnabled: typeof source.typographyEnabled === "boolean"
         ? source.typographyEnabled
         : DEFAULT_READING.typographyEnabled,
@@ -366,7 +375,9 @@
       bodyFontSize: clampInt(source.bodyFontSize, READING_BOUNDS.bodyFontSize, DEFAULT_READING.bodyFontSize),
       bodyLineHeight: clampFloat(source.bodyLineHeight, READING_BOUNDS.bodyLineHeight, DEFAULT_READING.bodyLineHeight),
       commentFontSize: clampInt(source.commentFontSize, READING_BOUNDS.commentFontSize, DEFAULT_READING.commentFontSize),
-      commentLineHeight: clampFloat(source.commentLineHeight, READING_BOUNDS.commentLineHeight, DEFAULT_READING.commentLineHeight)
+      commentLineHeight: clampFloat(source.commentLineHeight, READING_BOUNDS.commentLineHeight, DEFAULT_READING.commentLineHeight),
+      sidebarFontSize: clampInt(source.sidebarFontSize, READING_BOUNDS.sidebarFontSize, DEFAULT_READING.sidebarFontSize),
+      sidebarLineHeight: clampFloat(source.sidebarLineHeight, READING_BOUNDS.sidebarLineHeight, DEFAULT_READING.sidebarLineHeight)
     };
   }
 
@@ -393,7 +404,10 @@
         : DEFAULT_DECLUTTER.hideAds,
       hidePromoCards: typeof source.hidePromoCards === "boolean"
         ? source.hidePromoCards
-        : DEFAULT_DECLUTTER.hidePromoCards
+        : DEFAULT_DECLUTTER.hidePromoCards,
+      hideAdvertiseButton: typeof source.hideAdvertiseButton === "boolean"
+        ? source.hideAdvertiseButton
+        : DEFAULT_DECLUTTER.hideAdvertiseButton
     };
   }
 
@@ -540,7 +554,9 @@
   line-height: ${rd.bodyLineHeight} !important;
 }
 .comment .usertext-body .md p,
-.comment .usertext-body .md li {
+.comment .usertext-body .md li,
+.commentarea .usertext-edit textarea,
+.comment .usertext-edit textarea {
   font-size: ${rd.commentFontSize}px !important;
   line-height: ${rd.commentLineHeight} !important;
 }`);
@@ -630,6 +646,17 @@ video.media-element {
   border-radius: ${mediaR}px !important;
 }
 
+shreddit-post [slot="post-media-container"] .pointer-events-none.inset-0 {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+shreddit-post [slot="post-media-container"] > div.overflow-hidden,
+shreddit-post [slot="post-media-container"] > div.rounded-4 {
+  border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
 shreddit-post [slot="post-media-container"] > div.overflow-hidden,
 shreddit-post shreddit-aspect-ratio,
 shreddit-post gallery-carousel,
@@ -651,7 +678,8 @@ shreddit-post [slot="thumbnail"] a {
       chunks.push(`
 shreddit-feed > hr,
 shreddit-feed faceplate-batch > hr,
-article + hr {
+article + hr,
+hr:has(+ shreddit-feed) {
   display: none !important;
 }
 
@@ -668,18 +696,25 @@ shreddit-feed shreddit-post {
     }
 
     if (l.cardBorderEnabled) {
+      const w = l.cardBorderWidth;
       chunks.push(`
 shreddit-post,
 article > shreddit-post,
 shreddit-feed shreddit-post,
 #right-sidebar-container aside {
-  border: ${l.cardBorderWidth}px solid ${c.border} !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 ${w}px ${c.border} !important;
 }
 
 shreddit-post [slot="post-media-container"] .pointer-events-none.inset-0 {
-  border-width: ${l.cardBorderWidth}px !important;
-  border-style: solid !important;
-  border-color: ${c.border} !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+shreddit-post [slot="post-media-container"] > div.overflow-hidden,
+shreddit-post [slot="post-media-container"] > div.rounded-4 {
+  border: 0 !important;
+  box-shadow: 0 0 0 ${w}px ${c.border} !important;
 }`);
     }
 
@@ -717,9 +752,84 @@ shreddit-post [slot="text-body"] li {
 
 shreddit-comment [slot="comment"],
 shreddit-comment [slot="comment"] p,
-shreddit-comment [slot="comment"] li {
+shreddit-comment [slot="comment"] li,
+comment-composer-host [contenteditable="true"],
+comment-composer-host [contenteditable="true"] p,
+comment-composer-host [contenteditable="true"] li,
+comment-composer-host [contenteditable="true"] div,
+comment-composer-host [contenteditable="true"] span,
+comment-composer-host [role="textbox"],
+comment-composer-host [role="textbox"] p,
+comment-composer-host [role="textbox"] li,
+comment-composer-host [role="textbox"] div,
+comment-composer-host [role="textbox"] span,
+comment-composer-host [data-lexical-editor="true"],
+comment-composer-host [data-lexical-editor="true"] p,
+comment-composer-host [data-lexical-editor="true"] li,
+comment-composer-host [data-lexical-editor="true"] div,
+comment-composer-host [data-lexical-editor="true"] span,
+comment-composer-host textarea,
+shreddit-composer [contenteditable="true"],
+shreddit-composer [contenteditable="true"] p,
+shreddit-composer [contenteditable="true"] li,
+shreddit-composer [contenteditable="true"] div,
+shreddit-composer [contenteditable="true"] span,
+shreddit-composer [role="textbox"],
+shreddit-composer [role="textbox"] p,
+shreddit-composer [role="textbox"] li,
+shreddit-composer [role="textbox"] div,
+shreddit-composer [role="textbox"] span,
+shreddit-composer [data-lexical-editor="true"],
+shreddit-composer [data-lexical-editor="true"] p,
+shreddit-composer [data-lexical-editor="true"] li,
+shreddit-composer [data-lexical-editor="true"] div,
+shreddit-composer [data-lexical-editor="true"] span,
+shreddit-composer textarea,
+shreddit-simple-composer [contenteditable="true"],
+shreddit-simple-composer [contenteditable="true"] p,
+shreddit-simple-composer [role="textbox"],
+shreddit-simple-composer textarea,
+shreddit-markdown-composer textarea,
+reddit-rte [contenteditable="true"],
+reddit-rte [contenteditable="true"] p,
+reddit-rte [contenteditable="true"] li,
+reddit-rte [contenteditable="true"] div,
+reddit-rte [contenteditable="true"] span,
+reddit-rte [role="textbox"],
+reddit-rte [role="textbox"] p,
+reddit-rte [role="textbox"] li,
+reddit-rte [role="textbox"] div,
+reddit-rte [role="textbox"] span,
+reddit-rte [data-lexical-editor="true"],
+reddit-rte [data-lexical-editor="true"] p,
+reddit-rte [data-lexical-editor="true"] li,
+reddit-rte [data-lexical-editor="true"] div,
+reddit-rte [data-lexical-editor="true"] span {
   font-size: ${rd.commentFontSize}px !important;
   line-height: ${rd.commentLineHeight} !important;
+}
+
+comment-composer-host textarea::placeholder,
+shreddit-composer textarea::placeholder,
+shreddit-markdown-composer textarea::placeholder,
+comment-composer-host [slot="placeholder"],
+shreddit-composer [slot="placeholder"],
+reddit-rte [slot="placeholder"],
+comment-composer-host [data-placeholder]::before,
+shreddit-composer [data-placeholder]::before,
+reddit-rte [data-placeholder]::before {
+  font-size: ${rd.commentFontSize}px !important;
+  line-height: ${rd.commentLineHeight} !important;
+}
+
+#left-sidebar-container,
+#left-sidebar-container *:not(svg):not(svg *):not(img):not(canvas),
+#left-sidebar,
+#left-sidebar *:not(svg):not(svg *):not(img):not(canvas),
+reddit-sidebar-nav,
+reddit-sidebar-nav *:not(svg):not(svg *):not(img):not(canvas) {
+  font-size: ${rd.sidebarFontSize}px !important;
+  line-height: ${rd.sidebarLineHeight} !important;
 }`);
     }
 
@@ -823,6 +933,32 @@ shreddit-async-loader[bundlename*="recent_posts"],
 shreddit-async-loader[bundlename*="recommended"],
 faceplate-tracker[noun="related_community"],
 faceplate-tracker[noun="promo"] {
+  display: none !important;
+}`);
+    }
+
+    if (d.hideAdvertiseButton) {
+      chunks.push(`
+header a[href*="ads.reddit.com"],
+header a[href*="business.reddit.com"],
+header [data-part="advertise"],
+header #advertise-button,
+header [aria-label*="Advertise" i],
+header faceplate-tracker[noun*="advertise" i],
+header rpl-tooltip:has(a[href*="ads.reddit.com"]),
+header rpl-tooltip:has(a[href*="business.reddit.com"]),
+header rpl-tooltip:has([aria-label*="Advertise" i]),
+header rpl-tooltip:has([noun*="advertise" i]),
+header span[data-part="advertise"],
+reddit-header-large a[href*="ads.reddit.com"],
+reddit-header-large [data-part="advertise"],
+reddit-header-large [aria-label*="Advertise" i],
+reddit-header-small a[href*="ads.reddit.com"],
+reddit-header-small [data-part="advertise"],
+reddit-header-small [aria-label*="Advertise" i],
+shreddit-header a[href*="ads.reddit.com"],
+shreddit-header [data-part="advertise"],
+shreddit-header [aria-label*="Advertise" i] {
   display: none !important;
 }`);
     }

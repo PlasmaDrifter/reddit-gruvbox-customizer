@@ -102,7 +102,7 @@
 
         <div class="range-row" id="cardBorderWidthRow">
           <span class="control-label">Border width</span>
-          <input type="range" id="cardBorderWidthSlider" class="rgc-range" min="1" max="3" step="1" value="1" aria-label="Card border thickness in pixels">
+          <input type="range" id="cardBorderWidthSlider" class="rgc-range" min="1" max="6" step="1" value="1" aria-label="Card border thickness in pixels">
           <span class="range-value" id="cardBorderWidthValue">1px</span>
         </div>
       </div>
@@ -155,6 +155,14 @@
             <span class="slider"></span>
           </label>
         </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Autoplay GIFs</span>
+          <label class="toggle toggle-sm" title="Automatically play muted GIFs when scrolled into view">
+            <input type="checkbox" id="autoplayGifsToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
 
       <div class="group">
@@ -201,6 +209,18 @@
             <span class="control-label">Line height</span>
             <input type="range" id="commentLineHeightSlider" class="rgc-range" min="1.1" max="2.2" step="0.05" value="1.45" aria-label="Comment line height">
             <span class="range-value" id="commentLineHeightValue">1.45</span>
+          </div>
+
+          <div class="sub-group-label">Left Sidebar</div>
+          <div class="range-row">
+            <span class="control-label">Size</span>
+            <input type="range" id="sidebarFontSizeSlider" class="rgc-range" min="10" max="24" step="1" value="14" aria-label="Left sidebar font size in pixels">
+            <span class="range-value" id="sidebarFontSizeValue">14px</span>
+          </div>
+          <div class="range-row">
+            <span class="control-label">Line height</span>
+            <input type="range" id="sidebarLineHeightSlider" class="rgc-range" min="1.0" max="2.2" step="0.05" value="1.4" aria-label="Left sidebar line height">
+            <span class="range-value" id="sidebarLineHeightValue">1.40</span>
           </div>
         </div>
       </div>
@@ -268,6 +288,14 @@
           <span class="control-label">Promo &amp; recommendation cards</span>
           <label class="toggle toggle-sm" title="Hide highlight carousels, recent posts, and community recommendations">
             <input type="checkbox" id="hidePromoCardsToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-toggle-row">
+          <span class="control-label">Advertise on Reddit button</span>
+          <label class="toggle toggle-sm" title="Hide the Advertise icon button in the top header">
+            <input type="checkbox" id="hideAdvertiseButtonToggle">
             <span class="slider"></span>
           </label>
         </div>

@@ -33,17 +33,18 @@ Every setting updates open Reddit tabs live and is stored locally on your device
 - Optional rounded corners for post cards, images, galleries, thumbnails, and videos (`0px`–`24px`), with a toggle to set **Media** roundness separately from **Posts**.
 - **Post gap** slider (`0px`–`24px`) for vertical spacing between feed cards (feed divider `<hr>` lines are automatically hidden when spacing or rounding is active).
 - **Inner padding** slider (`8px`–`32px`) kept consistent across both the main feed and opened post (`CommentsPage`) cards, with the floating back button offset dynamically outside the card edge.
-- Optional **Card border** toggle and thickness slider (`1px`–`3px`) synced with media container outlines.
+- Optional **Card border** toggle and thickness slider (`1px`–`6px`) rendered as crisp unclipped outlines on post cards and media containers (no corner clipping or layout shift).
 - Optional **Feed width** slider (`640px`–`1400px`) to narrow or widen the main column on large monitors.
 
 ### Reading & Comments
 - Optional color-coded **Gruvbox thread lines** cycling orange, yellow, aqua, green, blue, and purple across nested comment depths.
 - Toggle to disable the `shreddit-post:hover` background shift.
-- Optional custom **Typography** with font size and line-height sliders for **Post Titles** (`14px`–`32px`), **Post Body** (`12px`–`24px`), and **Comments** (`12px`–`22px`).
+- Optional **Autoplay GIFs** toggle to automatically play muted, looping GIFs when scrolled into view (supports lazy-hydrated `sh.reddit` players and pauses when scrolled out of view).
+- Optional custom **Typography** with font size and line-height sliders for **Post Titles** (`14px`–`32px`), **Post Body** (`12px`–`24px`), **Comments** (`12px`–`22px`, including the comment/reply/edit typing boxes), and **Left Sidebar** (`10px`–`24px`, including Shadow DOM navigation items).
 
 ### Declutter & Site Controls
 - Separate enable/disable toggles for **New Reddit (`sh.reddit`)** and **Old Reddit (`old.reddit.com`)**.
-- Optional CSS-only toggles to hide the **Left sidebar**, **Right sidebar**, **Join buttons on posts**, **Promoted / ad posts**, and **Promo & recommendation cards**.
+- Optional CSS-only toggles to hide the **Left sidebar**, **Right sidebar**, **Join buttons on posts**, **Promoted / ad posts**, **Promo & recommendation cards**, and the **Advertise on Reddit button** in the top header.
 
 ### Backup & Popup UX
 - Four-tab popup (**Colors**, **Layout**, **Reading**, **Declutter**) with keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End`).
@@ -56,7 +57,7 @@ Every setting updates open Reddit tabs live and is stored locally on your device
 Install directly from [Reddit Gruvbox Customizer on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/reddit-gruvbox-customizer/) for automatic updates and signed installation in Firefox and Zen Browser.
 
 ### Alternative: From GitHub Releases (`.xpi` / `.zip`)
-1. Download `reddit_gruvbox_customizer-0.6.0.xpi` from the latest GitHub Release.
+1. Download `reddit_gruvbox_customizer-0.6.3.xpi` from the latest GitHub Release.
 2. For temporary loading during development:
    - Open `about:debugging#/runtime/this-firefox`.
    - Click **Load Temporary Add-on...**.

@@ -44,6 +44,7 @@
   // Reading tab
   const rainbowThreadLinesToggle = document.getElementById("rainbowThreadLinesToggle");
   const hoverHighlightToggle = document.getElementById("hoverHighlightToggle");
+  const autoplayGifsToggle = document.getElementById("autoplayGifsToggle");
   const typographyEnabledToggle = document.getElementById("typographyEnabledToggle");
   const typographyFields = document.getElementById("typographyFields");
   const titleFontSizeSlider = document.getElementById("titleFontSizeSlider");
@@ -58,6 +59,10 @@
   const commentFontSizeValue = document.getElementById("commentFontSizeValue");
   const commentLineHeightSlider = document.getElementById("commentLineHeightSlider");
   const commentLineHeightValue = document.getElementById("commentLineHeightValue");
+  const sidebarFontSizeSlider = document.getElementById("sidebarFontSizeSlider");
+  const sidebarFontSizeValue = document.getElementById("sidebarFontSizeValue");
+  const sidebarLineHeightSlider = document.getElementById("sidebarLineHeightSlider");
+  const sidebarLineHeightValue = document.getElementById("sidebarLineHeightValue");
   const resetReadingBtn = document.getElementById("resetReadingBtn");
 
   // Declutter tab
@@ -68,6 +73,7 @@
   const hideJoinButtonsToggle = document.getElementById("hideJoinButtonsToggle");
   const hideAdsToggle = document.getElementById("hideAdsToggle");
   const hidePromoCardsToggle = document.getElementById("hidePromoCardsToggle");
+  const hideAdvertiseButtonToggle = document.getElementById("hideAdvertiseButtonToggle");
   const resetDeclutterBtn = document.getElementById("resetDeclutterBtn");
 
   // Footer
@@ -104,7 +110,9 @@
     bodyFontSizeSlider,
     bodyLineHeightSlider,
     commentFontSizeSlider,
-    commentLineHeightSlider
+    commentLineHeightSlider,
+    sidebarFontSizeSlider,
+    sidebarLineHeightSlider
   ];
 
   const activeColorPicker = {
@@ -306,6 +314,7 @@
 
     rainbowThreadLinesToggle.checked = rd.rainbowThreadLines;
     hoverHighlightToggle.checked = rd.hoverHighlight;
+    autoplayGifsToggle.checked = rd.autoplayGifs;
 
     typographyEnabledToggle.checked = rd.typographyEnabled;
     typographyFields.classList.toggle("disabled", !rd.typographyEnabled);
@@ -327,6 +336,11 @@
     commentFontSizeValue.textContent = rd.commentFontSize + "px";
     commentLineHeightSlider.value = String(rd.commentLineHeight);
     commentLineHeightValue.textContent = rd.commentLineHeight.toFixed(2);
+
+    sidebarFontSizeSlider.value = String(rd.sidebarFontSize);
+    sidebarFontSizeValue.textContent = rd.sidebarFontSize + "px";
+    sidebarLineHeightSlider.value = String(rd.sidebarLineHeight);
+    sidebarLineHeightValue.textContent = rd.sidebarLineHeight.toFixed(2);
   }
 
   function syncDeclutterUi() {
@@ -340,6 +354,7 @@
     hideJoinButtonsToggle.checked = d.hideJoinButtons;
     hideAdsToggle.checked = d.hideAds;
     hidePromoCardsToggle.checked = d.hidePromoCards;
+    hideAdvertiseButtonToggle.checked = d.hideAdvertiseButton;
   }
 
   function syncUi() {
@@ -830,6 +845,13 @@
       );
     });
 
+    autoplayGifsToggle.addEventListener("change", () => {
+      updateReading(
+        { autoplayGifs: autoplayGifsToggle.checked },
+        autoplayGifsToggle.checked ? "GIF autoplay enabled" : "GIF autoplay disabled"
+      );
+    });
+
     typographyEnabledToggle.addEventListener("change", () => {
       updateReading(
         { typographyEnabled: typographyEnabledToggle.checked },
@@ -856,6 +878,13 @@
     });
     commentLineHeightSlider.addEventListener("input", () => {
       updateReading({ commentLineHeight: parseFloat(commentLineHeightSlider.value) });
+    });
+
+    sidebarFontSizeSlider.addEventListener("input", () => {
+      updateReading({ sidebarFontSize: parseInt(sidebarFontSizeSlider.value, 10) });
+    });
+    sidebarLineHeightSlider.addEventListener("input", () => {
+      updateReading({ sidebarLineHeight: parseFloat(sidebarLineHeightSlider.value) });
     });
 
     resetReadingBtn.addEventListener("click", () => {
@@ -913,8 +942,18 @@
       );
     });
 
+    hideAdvertiseButtonToggle.addEventListener("change", () => {
+      updateDeclutter(
+        { hideAdvertiseButton: hideAdvertiseButtonToggle.checked },
+        hideAdvertiseButtonToggle.checked ? "Advertise button hidden" : "Advertise button visible"
+      );
+    });
+
     resetDeclutterBtn.addEventListener("click", () => {
-      updateDeclutter({ ...rgc.DEFAULT_DECLUTTER }, "All elements shown and sites enabled");
+      updateDeclutter(
+        { ...rgc.DEFAULT_DECLUTTER, hideAdvertiseButton: false },
+        "All elements shown and sites enabled"
+      );
     });
   }
 

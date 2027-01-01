@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reddit Gruvbox Customizer",
-  "version": "0.6.0",
+  "version": "0.6.3",
   "description": "Live Gruvbox Dark customizer for Reddit (sh.reddit and old.reddit) with presets, saved themes, rounded corners, typography, and declutter toggles.",
   "browser_specific_settings": {
     "gecko": {
